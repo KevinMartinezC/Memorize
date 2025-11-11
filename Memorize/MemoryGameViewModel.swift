@@ -1,3 +1,4 @@
+import Combine
 //
 //  MemoryGameViewModel.swift
 //  Memorize
@@ -5,45 +6,50 @@
 //  Created by KevinMartinez on 9/28/25.
 //
 import SwiftUI
-import Combine
 
 class MemoryGameViewModel: ObservableObject {
     typealias Card = MemoryGame<String>.Card
-    
-    @Published var game: MemoryGame<String>
-    @Published var currentSelectedTheme: Theme
-    
+
+    @Published private(set) var game: MemoryGame<String>
+    private(set) var theme: Theme
+
     init(
-        theme: Theme,
-        game: MemoryGame<String>
+        theme: Theme
     ) {
-        currentSelectedTheme = theme
-        self.game = game
+        self.theme = theme
+        self.game = MemoryGameViewModel.createMemoryGame(theme: theme)
     }
-    
+
     // MARK: - Actions
-    
+
     func choose(_ card: Card) {
         game.choose(card)
     }
-    
-    func newGame() {
-        let theme = Theme.random()
-        currentSelectedTheme = theme
-        game = MemoryGameViewModel.createMemoryGame(theme: theme)
-    }
-    
-    func changeTheme(to theme: Theme) {
-        currentSelectedTheme = theme
-        game = MemoryGameViewModel.createMemoryGame(theme: theme)
-    }
-}
 
-extension MemoryGameViewModel {
-    static func createMemoryGame(theme: Theme) -> MemoryGame<String> {
+    func newGame() {
+        game = MemoryGameViewModel.createMemoryGame(theme: theme)
+    }
+
+    var themColor: Color {
+        theme.swiftUIColor
+    }
+
+    var themeName: String {
+        theme.name
+    }
+
+    var score: Int {
+        game.score
+    }
+
+    var cards: [Card] {
+        game.cards
+    }
+
+    private static func createMemoryGame(theme: Theme) -> MemoryGame<String> {
         let emojis = theme.emojis.shuffled()
-        let numberOfPairs = theme.numberOfPairs
-        
+        let numberOfPairs = min(theme.numberOfPairs, emojis.count)
+
         return MemoryGame(numberOfPairsOfCards: numberOfPairs) { pairIndex in
             if emojis.indices.contains(pairIndex) {
                 return emojis[pairIndex]
@@ -52,12 +58,12 @@ extension MemoryGameViewModel {
             }
         }
     }
-    
-    static func make() -> MemoryGameViewModel {
-        let theme = Theme.random()
-        return .init(
-            theme: theme,
-            game: MemoryGameViewModel.createMemoryGame(theme: theme)
-        )
-    }
 }
+
+//    static func make() -> MemoryGameViewModel {
+//        let theme = Theme.random()
+//        return .init(
+//            theme: theme,
+//            game: MemoryGameViewModel.createMemoryGame(theme: theme)
+//        )
+//    }

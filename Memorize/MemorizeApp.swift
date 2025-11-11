@@ -11,7 +11,11 @@ import SwiftUI
 struct MemorizeApp: App {
     var body: some Scene {
         WindowGroup {
-            MemorizeView()
+            MemorizeView(
+                viewModel: MemoryGameViewModel(
+                    theme: Theme.builtins[0]
+                )
+            )
         }
     }
 }
