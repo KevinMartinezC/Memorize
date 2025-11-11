@@ -10,9 +10,22 @@
 		2F3110642E8617F0004CCF28 /* Memorize.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Memorize.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		2F9466EE2EC3C82200E86277 /* Exceptions for "Memorize" folder in "Memorize" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Extention/Untitled.swift,
+			);
+			target = 2F3110632E8617F0004CCF28 /* Memorize */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		2F3110662E8617F0004CCF28 /* Memorize */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				2F9466EE2EC3C82200E86277 /* Exceptions for "Memorize" folder in "Memorize" target */,
+			);
 			path = Memorize;
 			sourceTree = "<group>";
 		};

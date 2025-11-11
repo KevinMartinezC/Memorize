@@ -8,9 +8,11 @@
 import SwiftUI
 
 struct ThemeChooserView: View {
-    @StateObject private var store = ThemStore()
+    @StateObject private var store = ThemeStore()
     @State private var editingTheme: Theme?
     @State private var showingThemeEditor: Bool = false
+    @State private var showingDeleteAlert: Bool = false
+    @State private var themeToDelete: Theme?
 
     var body: some View {
         NavigationStack {
@@ -21,11 +23,8 @@ struct ThemeChooserView: View {
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button(role: .destructive) {
-                            if let index = store.themes.firstIndex(where: {
-                                $0.id == theme.id
-                            }) {
-                                store.themes.remove(at: index)
-                            }
+                            themeToDelete = theme
+                            showingDeleteAlert = true
                         } label: {
                             Label("Delete", systemImage: "trash")
                         }
@@ -40,19 +39,22 @@ struct ThemeChooserView: View {
                     }
                 }
                 .onDelete { indexSet in
-                    store.removeThemes(at: indexSet)
+                    if let index = indexSet.first,
+                        store.themes.indices.contains(index)
+                    {
+                        themeToDelete = store.themes[index]
+                        showingDeleteAlert = true
+                    }
                 }
             }
-            .navigationTitle("Momorize")
+            .navigationTitle("Memorize")
             .navigationDestination(for: Theme.self) { theme in
                 MemorizeView(viewModel: MemoryGameViewModel(theme: theme))
-
             }
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         store.addTheme()
-                        // Automatically open editor for new theme
                         editingTheme = store.themes.first
                         showingThemeEditor = true
                     } label: {
@@ -67,7 +69,30 @@ struct ThemeChooserView: View {
                     ThemeEditorView(theme: binding)
                 }
             }
+            .alert(
+                "Delete Theme",
+                isPresented: $showingDeleteAlert,
+                presenting: themeToDelete
+            ) { theme in
+                Button("Delete", role: .destructive) {
+                    deleteTheme(theme)
+                }
+                Button("Cancel", role: .cancel) {
+                    themeToDelete = nil
+                }
+            } message: { theme in
+                Text(
+                    "Are you sure you want to delete '\(theme.name)'? This action cannot be undone."
+                )
+            }
         }
+    }
+
+    private func deleteTheme(_ theme: Theme) {
+        if let index = store.themes.firstIndex(where: { $0.id == theme.id }) {
+            store.themes.remove(at: index)
+        }
+        themeToDelete = nil
     }
 }
 

@@ -8,7 +8,7 @@
 import Combine
 import SwiftUI
 
-class ThemStore: ObservableObject {
+class ThemeStore: ObservableObject {
     @Published var themes: [Theme] = [] {
         didSet {
             save()
