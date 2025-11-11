@@ -11,9 +11,22 @@ struct ThemeChooserView: View {
     @StateObject private var store = ThemStore()
     @State private var editingTheme: Theme?
     @State private var showingThemeEditor: Bool = false
-    
+
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        NavigationStack {
+            List {
+                ForEach(store.themes) { theme in
+                    NavigationLink(value: theme) {
+                        ThemeRowView(theme: theme)
+                    }
+                }
+            }
+            .navigationTitle("Momorize")
+            .navigationDestination(for: Theme.self) { theme in
+                MemorizeView(viewModel: MemoryGameViewModel(theme: theme))
+
+            }
+        }
     }
 }
 
