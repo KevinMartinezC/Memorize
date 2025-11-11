@@ -5,64 +5,29 @@
 //  Created by KevinMartinez on 9/28/25.
 //
 
-
-import SwiftUI
 import Combine
+import Foundation
+import SwiftUI
 
-enum Theme: CaseIterable {
-    case vehicles, animals, food, sports, nature, weather
-    
-    var name: String {
-        switch self {
-        case .vehicles: return "Vehicles"
-        case .animals: return "Animals"
-        case .food: return "Food"
-        case .sports: return "Sports"
-        case .weather: return "Weather"
-        case .nature: return "Nature"
-        }
+struct Theme: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var name: String
+    var emojis: [String]
+    var numberOfPairs: Int
+    var color: RGBA
+
+    init(name: String, emojis: [String], numberOfPairs: Int? = nil, color: RGBA)
+    {
+        self.name = name
+        self.emojis = emojis
+        self.numberOfPairs = numberOfPairs ?? min(emojis.count, 12)
+        self.color = color
     }
-    
-    var color: Color {
-        switch self {
-        case .vehicles: return .blue
-        case .animals: return .green
-        case .food: return .red
-        case .sports: return .yellow
-        case .weather: return .purple
-        case .nature: return .orange
-        }
-    }
-    
-    var emojis: [String] {
-        switch self {
-        case .vehicles:
-            return ["🚗", "🚕", "🚙", "🚌", "🚎", "🏎️", "🚓", "🚑", "🚒", "🚐", "🛻", "🚚"]
-        case .animals:
-            return ["🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮"]
-        case .food:
-            return ["🍎", "🍌", "🍇", "🍓", "🍒", "🥝", "🍑", "🥭", "🍉", "🍊"]
-        case .sports:
-            return ["⚽️", "🏀", "🏈", "⚾️", "🎾", "🏐", "🏉", "🎱", "🏓", "🏸"]
-        case .nature:
-            return ["🌸", "🌺", "🌻", "🌷", "🌹", "🌼", "🌲", "🌳", "🌴", "🌵"]
-        case .weather:
-            return ["☀️", "🌙", "⭐️", "⛅️", "⛈️", "🌤️", "🌧️", "❄️", "🌈", "⚡️"]
-        }
-    }
-    
-    var numberOfPairs: Int {
-        switch self {
-        case .vehicles: return 6
-        case .animals: return 8
-        case .food: return 5
-        case .sports: return 7
-        case .nature: return 6
-        case .weather: return 8
-        }
-    }
-    
-    static func random() -> Theme {
-        Theme.allCases.randomElement()!
+
+    // Ensure numberOfPairs doesn't exceed available emojis
+    mutating func adjustNumberOfPairs() {
+        numberOfPairs = min(numberOfPairs, max(2, emojis.count))
     }
 }
+
+
