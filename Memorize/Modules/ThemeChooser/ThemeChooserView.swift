@@ -64,7 +64,7 @@ struct ThemeChooserView: View {
                 if let theme = editingTheme,
                     let binding = store.binding(for: theme)
                 {
-                    
+                    ThemeEditorView(theme: binding)
                 }
             }
         }
