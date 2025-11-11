@@ -5,6 +5,7 @@ import Combine
 //
 //  Created by KevinMartinez on 9/28/25.
 //
+
 import SwiftUI
 
 class MemoryGameViewModel: ObservableObject {
@@ -59,11 +60,3 @@ class MemoryGameViewModel: ObservableObject {
         }
     }
 }
-
-//    static func make() -> MemoryGameViewModel {
-//        let theme = Theme.random()
-//        return .init(
-//            theme: theme,
-//            game: MemoryGameViewModel.createMemoryGame(theme: theme)
-//        )
-//    }

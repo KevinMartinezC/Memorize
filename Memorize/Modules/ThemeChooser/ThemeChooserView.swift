@@ -8,44 +8,21 @@
 import SwiftUI
 
 struct ThemeChooserView: View {
-    @StateObject private var store = ThemeStore()
-    @State private var editingTheme: Theme?
-    @State private var showingThemeEditor: Bool = false
-    @State private var showingDeleteAlert: Bool = false
-    @State private var themeToDelete: Theme?
+    @StateObject private var viewModel = ThemeChooserViewModel()
 
     var body: some View {
         NavigationStack {
             List {
-                ForEach(store.themes) { theme in
+                ForEach(viewModel.store.themes) { theme in
                     NavigationLink(value: theme) {
                         ThemeRowView(theme: theme)
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button(role: .destructive) {
-                            themeToDelete = theme
-                            showingDeleteAlert = true
-                        } label: {
-                            Label("Delete", systemImage: "trash")
-                        }
-
-                        Button {
-                            editingTheme = theme
-                            showingThemeEditor = true
-                        } label: {
-                            Label("Edit", systemImage: "pencil")
-                        }
-                        .tint(.blue)
+                        deleteButton(for: theme)
+                        editButton(for: theme)
                     }
                 }
-                .onDelete { indexSet in
-                    if let index = indexSet.first,
-                        store.themes.indices.contains(index)
-                    {
-                        themeToDelete = store.themes[index]
-                        showingDeleteAlert = true
-                    }
-                }
+                .onDelete(perform: viewModel.deleteThemes)
             }
             .navigationTitle("Memorize")
             .navigationDestination(for: Theme.self) { theme in
@@ -53,46 +30,74 @@ struct ThemeChooserView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {
-                        store.addTheme()
-                        editingTheme = store.themes.first
-                        showingThemeEditor = true
-                    } label: {
-                        Image(systemName: "plus")
-                    }
+                    addButton
                 }
             }
-            .sheet(isPresented: $showingThemeEditor) {
-                if let theme = editingTheme,
-                    let binding = store.binding(for: theme)
-                {
-                    ThemeEditorView(theme: binding)
-                }
+            .sheet(isPresented: $viewModel.showingThemeEditor) {
+                editorSheet
             }
             .alert(
                 "Delete Theme",
-                isPresented: $showingDeleteAlert,
-                presenting: themeToDelete
+                isPresented: $viewModel.showingDeleteAlert,
+                presenting: viewModel.themeToDelete
             ) { theme in
-                Button("Delete", role: .destructive) {
-                    deleteTheme(theme)
-                }
-                Button("Cancel", role: .cancel) {
-                    themeToDelete = nil
-                }
+                deleteAlert(for: theme)
             } message: { theme in
-                Text(
-                    "Are you sure you want to delete '\(theme.name)'? This action cannot be undone."
-                )
+                alertMessage(for: theme)
             }
         }
     }
 
-    private func deleteTheme(_ theme: Theme) {
-        if let index = store.themes.firstIndex(where: { $0.id == theme.id }) {
-            store.themes.remove(at: index)
+    // MARK: - Subviews
+
+    private func deleteButton(for theme: Theme) -> some View {
+        Button(role: .destructive) {
+            viewModel.confirmDelete(theme)
+        } label: {
+            Label("Delete", systemImage: "trash")
         }
-        themeToDelete = nil
+    }
+
+    private func editButton(for theme: Theme) -> some View {
+        Button {
+            viewModel.startEditing(theme)
+        } label: {
+            Label("Edit", systemImage: "pencil")
+        }
+        .tint(.blue)
+    }
+
+    private var addButton: some View {
+        Button {
+            viewModel.addTheme()
+        } label: {
+            Image(systemName: "plus")
+        }
+    }
+
+    @ViewBuilder
+    private var editorSheet: some View {
+        if let theme = viewModel.editingTheme,
+            let binding = viewModel.binding(for: theme)
+        {
+            ThemeEditorView(theme: binding)
+        }
+    }
+
+    @ViewBuilder
+    private func deleteAlert(for theme: Theme) -> some View {
+        Button("Delete", role: .destructive) {
+            viewModel.deleteTheme()
+        }
+        Button("Cancel", role: .cancel) {
+            viewModel.cancelDelete()
+        }
+    }
+
+    private func alertMessage(for theme: Theme) -> some View {
+        Text(
+            "Are you sure you want to delete '\(theme.name)'? This action cannot be undone."
+        )
     }
 }
 
