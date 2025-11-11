@@ -1,12 +1,12 @@
 import Combine
+import SwiftUI
+
 //
 //  MemoryGameViewModel.swift
 //  Memorize
 //
 //  Created by KevinMartinez on 9/28/25.
 //
-
-import SwiftUI
 
 class MemoryGameViewModel: ObservableObject {
     typealias Card = MemoryGame<String>.Card
@@ -19,16 +19,6 @@ class MemoryGameViewModel: ObservableObject {
     ) {
         self.theme = theme
         self.game = MemoryGameViewModel.createMemoryGame(theme: theme)
-    }
-
-    // MARK: - Actions
-
-    func choose(_ card: Card) {
-        game.choose(card)
-    }
-
-    func newGame() {
-        game = MemoryGameViewModel.createMemoryGame(theme: theme)
     }
 
     var themColor: Color {
@@ -45,6 +35,16 @@ class MemoryGameViewModel: ObservableObject {
 
     var cards: [Card] {
         game.cards
+    }
+
+    // MARK: - Actions
+
+    func choose(_ card: Card) {
+        game.choose(card)
+    }
+
+    func newGame() {
+        game = MemoryGameViewModel.createMemoryGame(theme: theme)
     }
 
     private static func createMemoryGame(theme: Theme) -> MemoryGame<String> {
